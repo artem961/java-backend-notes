@@ -314,6 +314,9 @@ nav:
           - Логирование в Java: monitoring/logging/logging-in-java.md
           - Что и как логировать: monitoring/logging/what-to-log.md
           - Логи в продакшене: monitoring/logging/logs-in-prod.md
+  - Безопасность:
+      - Основы криптографии: security/cryptography-basics.md
+      - Секреты приложения: security/secrets.md
   - Топ вопросов:
       - Java Core:
           - equals и hashCode вместе: top-questions/java-core/equals-hashcode.md

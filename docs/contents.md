@@ -314,6 +314,12 @@
     - [Что и как логировать](monitoring/logging/what-to-log.md)
     - [Логи в продакшене](monitoring/logging/logs-in-prod.md)
 
+## Безопасность
+
+??? note "48. Общая безопасность"
+    - [Основы криптографии](security/cryptography-basics.md)
+    - [Секреты приложения](security/secrets.md)
+
 ## Топ вопросов
 
 Разбор самых частых вопросов на собеседовании — по одному файлу на вопрос,
