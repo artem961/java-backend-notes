@@ -152,7 +152,10 @@
 
 ## Взаимодействие
 
-??? note "21. HTTP"
+??? note "21. Взаимодействие сервисов"
+    - [Синхронное и асинхронное взаимодействие](integration/communication/sync-async.md)
+
+??? note "22. HTTP"
     - [Как работает HTTP](integration/http/how-http-works.md)
     - [Методы и коды ответа](integration/http/methods-status-codes.md)
     - [Заголовки и тело](integration/http/headers-body.md)
@@ -162,38 +165,37 @@
     - [Обратный прокси и балансировщик](integration/http/reverse-proxy-balancer.md)
     - [CORS](integration/http/cors.md)
 
-??? note "22. REST"
+??? note "23. REST"
     - [Что такое REST](integration/rest/what-is-rest.md)
     - [Проектирование ресурсов и данных](integration/rest/resource-design.md)
     - [Ошибки и статусы](integration/rest/errors-statuses.md)
     - [Идемпотентность и надёжность](integration/rest/idempotency-reliability.md)
     - [Версионирование и эволюция](integration/rest/versioning.md)
 
-??? note "23. gRPC"
+??? note "24. gRPC"
     - [Что такое gRPC и зачем](integration/grpc/what-is-grpc.md)
     - [Protobuf и контракт](integration/grpc/protobuf-contract.md)
     - [Виды вызовов](integration/grpc/call-types.md)
     - [gRPC на практике](integration/grpc/grpc-in-practice.md)
 
-??? note "24. WebSocket"
+??? note "25. WebSocket"
     - [Что такое WebSocket](integration/websocket/what-is-websocket.md)
     - [Установка соединения](integration/websocket/handshake.md)
     - [WebSocket в Spring](integration/websocket/websocket-in-spring.md)
     - [Эксплуатация и ограничения](integration/websocket/operations-limits.md)
 
-??? note "25. SSE"
+??? note "26. SSE"
     - [Что такое SSE](integration/sse/what-is-sse.md)
     - [SSE в Spring](integration/sse/sse-in-spring.md)
     - [Что выбрать: WebSocket, SSE или Long Polling](integration/sse/websocket-vs-sse-vs-polling.md)
 
-??? note "26. Long Polling"
+??? note "27. Long Polling"
     - [Как устроен long polling](integration/long-polling/long-polling.md)
 
-??? note "27. SMTP"
-    - [Как работает почта](integration/smtp/how-email-works.md)
-    - [Отправка писем из приложения](integration/smtp/sending-from-application.md)
+??? note "28. Брокеры сообщений"
+    - [Основы брокеров сообщений](integration/messaging/broker-basics.md)
 
-??? note "28. Kafka"
+??? note "29. Kafka"
     - [Что такое Kafka и зачем](integration/kafka/what-is-kafka.md)
     - [Устройство](integration/kafka/architecture.md)
     - [Продюсер](integration/kafka/producer.md)
@@ -202,19 +204,15 @@
     - [Проблемы и ограничения](integration/kafka/problems-limitations.md)
     - [Kafka в Spring](integration/kafka/kafka-in-spring.md)
 
-??? note "29. Avro и Schema Registry"
+??? note "30. Avro и Schema Registry"
     - [Зачем нужна схема](integration/avro/why-schema.md)
     - [Avro](integration/avro/avro.md)
     - [Schema Registry](integration/avro/schema-registry.md)
     - [Эволюция схем](integration/avro/schema-evolution.md)
 
-??? note "30. OpenAPI и Swagger"
+??? note "31. OpenAPI и Swagger"
     - [Что такое OpenAPI](integration/openapi/what-is-openapi.md)
     - [Code-first и contract-first](integration/openapi/code-first-contract-first.md)
-
-??? note "31. TypeSpec"
-    - [Что такое TypeSpec](integration/typespec/what-is-typespec.md)
-    - [Генерация и процесс работы](integration/typespec/generation-workflow.md)
 
 ## Инженерия
 

@@ -184,6 +184,8 @@ nav:
           - Redis в Spring: data/redis/redis-in-spring.md
           - Персистентность и надёжность: data/redis/persistence.md
   - Взаимодействие:
+      - Взаимодействие сервисов:
+          - Синхронное и асинхронное взаимодействие: integration/communication/sync-async.md
       - HTTP:
           - Как работает HTTP: integration/http/how-http-works.md
           - Методы и коды ответа: integration/http/methods-status-codes.md
@@ -215,9 +217,8 @@ nav:
           - "Что выбрать: WebSocket, SSE или Long Polling": integration/sse/websocket-vs-sse-vs-polling.md
       - Long Polling:
           - Как устроен long polling: integration/long-polling/long-polling.md
-      - SMTP:
-          - Как работает почта: integration/smtp/how-email-works.md
-          - Отправка писем из приложения: integration/smtp/sending-from-application.md
+      - Брокеры сообщений:
+          - Основы брокеров сообщений: integration/messaging/broker-basics.md
       - Kafka:
           - Что такое Kafka и зачем: integration/kafka/what-is-kafka.md
           - Устройство: integration/kafka/architecture.md
@@ -234,9 +235,6 @@ nav:
       - OpenAPI и Swagger:
           - Что такое OpenAPI: integration/openapi/what-is-openapi.md
           - Code-first и contract-first: integration/openapi/code-first-contract-first.md
-      - TypeSpec:
-          - Что такое TypeSpec: integration/typespec/what-is-typespec.md
-          - Генерация и процесс работы: integration/typespec/generation-workflow.md
   - Инженерия:
       - Проектирование и паттерны:
           - SOLID: engineering/design/solid.md
