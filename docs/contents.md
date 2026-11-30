@@ -297,12 +297,11 @@
     - [Метрики важные бэкендеру](monitoring/metrics/backend-metrics.md)
     - [Метрики из Spring](monitoring/metrics/spring-metrics.md)
 
-??? note "44. Prometheus и алертинг"
-    - [Как работает Prometheus](monitoring/prometheus/how-prometheus-works.md)
-    - [PromQL — запросы к метрикам](monitoring/prometheus/promql.md)
+??? note "44. Сбор метрик и алертинг"
+    - [Путь метрики и SAGE](monitoring/prometheus/how-prometheus-works.md)
     - [Алертинг](monitoring/prometheus/alerting.md)
 
-??? note "45. Grafana и дашборды"
+??? note "45. Дашборды"
     - [Дашборды бэкендера](monitoring/grafana/dashboards.md)
     - [Разбор инцидента по графикам](monitoring/grafana/incident.md)
 
