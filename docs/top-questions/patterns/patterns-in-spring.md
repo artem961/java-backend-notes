@@ -7,7 +7,8 @@
 ## Dependency Injection / IoC
 
 Сердце Spring. Объекты не создают зависимости сами — контейнер **внедряет** их
-снаружи. Это реализация принципа [инверсии зависимостей](solid.md) из SOLID.
+снаружи. Это помогает реализовать принцип [инверсии зависимостей](solid.md),
+но механизм передачи объектов и принцип направления зависимостей — разные вещи.
 Подробно — [IoC и DI](../spring/ioc-di.md).
 
 ## Singleton
@@ -36,12 +37,12 @@ flowchart LR
     Proxy --> Call
 ```
 
-## Template Method
+## Шаблон и callback
 
-Многочисленные классы `...Template` — `JdbcTemplate`, `RestTemplate`,
-`KafkaTemplate` — это паттерн **шаблонный метод**: Spring берёт на себя рутину
-(открыть/закрыть соединение, обработать ошибки), а ты передаёшь только «интересную»
-часть.
+`JdbcTemplate` берёт на себя повторяющийся каркас, а пользователь передаёт
+callback с нужной работой. Классический **Template Method** задаёт каркас
+в базовом классе, шаги переопределяет наследник. Цель похожа, механизм разный;
+суффикс Template не означает обязательное наследование.
 
 ```java
 // JdbcTemplate: Spring сам открыл соединение, выполнил, закрыл, обработал ошибки
@@ -66,5 +67,5 @@ jdbcTemplate.query("SELECT * FROM users", (rs, i) -> new User(rs.getLong("id")))
 - **Singleton** — бины по умолчанию.
 - **Factory** — контейнер как фабрика бинов (`BeanFactory`, `FactoryBean`).
 - **Proxy** — `@Transactional`, кэш, безопасность (через AOP).
-- **Template Method** — `JdbcTemplate`, `RestTemplate` и прочие `...Template`.
+- **Шаблон / callback** — `JdbcTemplate`; классический Template Method использует наследование.
 - **Observer** — события (`@EventListener`).

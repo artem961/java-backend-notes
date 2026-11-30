@@ -140,6 +140,8 @@ nav:
           - Запросы: spring/data-jpa/queries.md
           - Пагинация и сортировка: spring/data-jpa/pagination-sorting.md
           - Модификация данных: spring/data-jpa/modifying.md
+  - Kora:
+      - Kora и сравнение со Spring: kora/overview.md
   - Данные:
       - Типы БД, OLTP и OLAP: data/database-types.md
       - БД и SQL:
@@ -237,6 +239,7 @@ nav:
           - Code-first и contract-first: integration/openapi/code-first-contract-first.md
   - Инженерия:
       - Проектирование и паттерны:
+          - Основы ООП: engineering/design/oop-basics.md
           - SOLID: engineering/design/solid.md
           - Другие принципы проектирования: engineering/design/principles.md
           - Порождающие паттерны: engineering/design/patterns-creational.md
@@ -244,15 +247,16 @@ nav:
           - Поведенческие паттерны: engineering/design/patterns-behavioral.md
           - Паттерны в Spring: engineering/design/patterns-in-spring.md
           - Слои приложения: engineering/design/layers.md
-          - Монолит и микросервисы: engineering/design/monolith-vs-microservices.md
+          - Основные стили архитектуры: engineering/design/monolith-vs-microservices.md
           - SOA: engineering/design/soa.md
           - Проблемы распределённых систем и CAP: engineering/design/distributed-challenges.md
           - "Устойчивость: таймауты, ретраи, circuit breaker": engineering/design/resilience.md
           - Согласованность данных и Saga: engineering/design/consistency-saga.md
-          - Outbox и надёжная публикация событий: engineering/design/outbox.md
+          - Outbox и Inbox: engineering/design/outbox.md
           - Идемпотентность и дедупликация: engineering/design/idempotency.md
           - Коммуникация сервисов: engineering/design/service-communication.md
           - Событийная архитектура: engineering/design/event-driven.md
+          - Проектирование сервиса заказов: engineering/design/system-design-example.md
       - Тестирование:
           - Виды тестов и пирамида: engineering/testing/test-types.md
           - JUnit 5: engineering/testing/junit5.md
@@ -267,15 +271,12 @@ nav:
       - Git:
           - Как устроен Git: engineering/git/how-git-works.md
           - Повседневная работа: engineering/git/daily-work.md
-          - Командные процессы: engineering/git/team-workflow.md
           - Когда всё сломалось: engineering/git/recovery.md
       - Инструменты и библиотеки:
           - Lombok: engineering/tools/lombok.md
           - MapStruct: engineering/tools/mapstruct.md
-          - Thymeleaf: engineering/tools/thymeleaf.md
           - Jackson: engineering/tools/jackson.md
           - Рабочие инструменты: engineering/tools/work-tools.md
-          - ИИ-инструменты в разработке: engineering/tools/ai-tools.md
   - Инфраструктура:
       - Docker:
           - Контейнеры и образы: infrastructure/docker/containers-images.md
