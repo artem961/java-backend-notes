@@ -41,7 +41,8 @@ sequenceDiagram
 | REPEATABLE READ | нет | нет | возможен* |
 | SERIALIZABLE | нет | нет | нет |
 
-- **READ UNCOMMITTED** — видно даже незакоммиченное. Почти не используется.
+- **READ UNCOMMITTED** — по стандарту допускает грязное чтение; в PostgreSQL
+  работает как READ COMMITTED, поэтому грязного чтения нет.
 - **READ COMMITTED** — видно только закоммиченное. **По умолчанию в PostgreSQL**.
   Самый частый на практике.
 - **REPEATABLE READ** — в рамках транзакции повторное чтение одной строки стабильно.
@@ -78,5 +79,7 @@ public void process() { ... }
   изменилась между чтениями), **phantom read** (изменился набор строк по условию).
 - Уровни от слабого к строгому: READ UNCOMMITTED → READ COMMITTED → REPEATABLE READ
   → SERIALIZABLE; каждый убирает ещё одну аномалию.
-- По умолчанию в PostgreSQL — **READ COMMITTED**.
+- По умолчанию в PostgreSQL — **READ COMMITTED**. При ошибке сериализации
+  откатывают и повторяют всю транзакцию, включая чтение и расчёты.
+  [Сценарии двух транзакций](../../data/sql/isolation-anomalies.md).
 - Строже = безопаснее, но меньше параллелизма; в Spring задаётся `isolation`.

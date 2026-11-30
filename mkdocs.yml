@@ -141,11 +141,13 @@ nav:
           - Пагинация и сортировка: spring/data-jpa/pagination-sorting.md
           - Модификация данных: spring/data-jpa/modifying.md
   - Данные:
+      - Типы БД, OLTP и OLAP: data/database-types.md
       - БД и SQL:
           - Реляционная модель: data/sql/relational-model.md
           - Выборка данных: data/sql/querying.md
           - Агрегация и группировка: data/sql/aggregation.md
           - Изменение данных и DDL: data/sql/modifying-ddl.md
+          - Представления, процедуры и триггеры: data/sql/database-objects.md
           - Индексы: data/sql/indexes.md
           - Производительность запросов: data/sql/query-performance.md
           - Транзакции и ACID: data/sql/transactions-acid.md
@@ -153,6 +155,7 @@ nav:
           - MVCC в PostgreSQL: data/sql/mvcc.md
           - Пессимистичные блокировки: data/sql/pessimistic-locks.md
           - Оптимистичная и пессимистичная блокировка: data/sql/optimistic-pessimistic.md
+          - Практика SQL: data/sql/practice.md
       - Репликация и шардирование:
           - Репликация: data/scaling/replication.md
           - Чтение с реплик и согласованность: data/scaling/replica-reads.md
@@ -160,7 +163,6 @@ nav:
           - Шардирование: data/scaling/sharding.md
       - JDBC:
           - Что такое JDBC: data/jdbc/what-is-jdbc.md
-          - JDBC vs ORM: data/jdbc/jdbc-vs-orm.md
       - JPA и Hibernate:
           - Что такое JPA и ORM: data/jpa/what-is-jpa.md
           - Сущности и маппинг: data/jpa/entities-mapping.md
@@ -181,11 +183,6 @@ nav:
           - Redis не только кэш: data/redis/beyond-cache.md
           - Redis в Spring: data/redis/redis-in-spring.md
           - Персистентность и надёжность: data/redis/persistence.md
-      - S3 и MinIO:
-          - Объектное хранилище: data/s3/object-storage.md
-          - S3 и MinIO: data/s3/s3-minio.md
-          - Работа из приложения: data/s3/from-application.md
-          - Presigned URL: data/s3/presigned-url.md
   - Взаимодействие:
       - HTTP:
           - Как работает HTTP: integration/http/how-http-works.md

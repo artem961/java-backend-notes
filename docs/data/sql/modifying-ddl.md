@@ -1,7 +1,7 @@
 # Изменение данных и DDL
 
 Команды SQL делятся на группы. Для собеседования важно различать **DML**
-(данные) и **DDL** (структура) — они по-разному ведут себя в транзакциях.
+(данные) и **DDL** (структура). Возможность отката DDL зависит от СУБД и команды.
 
 | Группа | Команды | Про что |
 |---|---|---|
@@ -29,19 +29,54 @@ DELETE FROM orders WHERE created_at < '2024-01-01';
   уникальности, обновить: `ON CONFLICT (email) DO UPDATE SET ...` /
   `DO NOTHING`. Частый способ идемпотентной вставки.
 
+## Структура таблиц на примере
+
+Схема для [практики](practice.md) начинается с пользователей и заказов:
+
+```sql
+CREATE TABLE users (
+    id bigint PRIMARY KEY,
+    email text NOT NULL UNIQUE,
+    city text
+);
+
+CREATE TABLE orders (
+    id bigint PRIMARY KEY,
+    user_id bigint NOT NULL REFERENCES users(id),
+    status text NOT NULL CHECK (status IN ('new', 'paid', 'cancelled')),
+    amount numeric(12,2) NOT NULL CHECK (amount >= 0),
+    created_at timestamp NOT NULL
+);
+
+ALTER TABLE users ADD COLUMN active boolean NOT NULL DEFAULT true;
+```
+
+PK отличает строки, FK не позволяет создать заказ несуществующего
+пользователя, UNIQUE защищает email, CHECK проверяет допустимое значение.
+`CHECK (amount >= 0)` сам по себе пропускает NULL: обязательность задаёт
+`NOT NULL`. `DEFAULT` подставляет значение, если поле не передали; это
+не проверка произвольного ввода.
+
 ## DDL и важная особенность
 
 `CREATE TABLE`, `ALTER TABLE ADD COLUMN`, `DROP` меняют структуру. Две вещи,
 о которых спрашивают:
 
-- **`DELETE` vs `TRUNCATE`.** `DELETE` — DML, удаляет строки по условию,
-  пишет каждую в журнал, работает в транзакции и её видят триггеры.
-  `TRUNCATE` — DDL, мгновенно очищает всю таблицу целиком, не по строкам;
-  быстрее на больших таблицах, но без `WHERE`.
+- **`DELETE` / `TRUNCATE` / `DROP`.** `DELETE` удаляет строки по условию
+  или все строки, оставляя таблицу. `TRUNCATE` очищает таблицу без
+  построчного удаления, тоже оставляя её структуру. Обычно быстрее для
+  полной очистки, но требует сильной блокировки и учитывает внешние ключи;
+  может ждать другие транзакции. `DROP TABLE` удаляет саму таблицу.
+  У `TRUNCATE` нет `WHERE`, а DELETE-триггеры не вызываются (для него
+  существуют отдельные TRUNCATE-триггеры).
 - **DDL и транзакции.** В PostgreSQL DDL **транзакционен** — `CREATE`/`ALTER`
   можно откатить (`ROLLBACK`), они внутри `BEGIN...COMMIT`. Это большое
-  удобство для миграций. В MySQL (до 8.0) и Oracle DDL вызывает неявный
-  `COMMIT` — откатить нельзя. На собесе стоит знать, что это зависит от СУБД.
+  удобство для миграций; `TRUNCATE` тоже откатывается. Но есть исключения,
+  например `CREATE INDEX CONCURRENTLY` нельзя выполнять в блоке транзакции.
+  В других СУБД многие DDL-команды делают неявный commit — проверять
+  поведение конкретной команды, а не переносить гарантии PostgreSQL.
+
+Поведение очистки — [документация TRUNCATE](https://www.postgresql.org/docs/current/sql-truncate.html).
 
 ## Пакетные операции
 

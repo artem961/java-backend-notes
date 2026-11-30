@@ -49,7 +49,53 @@ flowchart LR
 Типичный смысл: `INNER` — «заказы с их пользователями», `LEFT` — «все
 пользователи, у кого-то заказов нет». Частая ошибка — условие на правую
 таблицу `LEFT JOIN` в `WHERE`: `WHERE o.status = 'paid'` отбросит строки, где
-`o` весь `NULL`, и `LEFT` превратится в `INNER`. Такое условие место — в `ON`.
+  `o` весь `NULL`, и результат будет как у `INNER`. Если нужно сохранить всех
+  пользователей, а отбирать только подходящие заказы, условию место в `ON`.
+
+```sql
+-- Все пользователи, рядом только оплаченные заказы (либо NULL)
+SELECT u.id, u.email, o.id AS order_id
+FROM users u
+LEFT JOIN orders o ON o.user_id = u.id AND o.status = 'paid'
+ORDER BY u.id, o.id;
+
+-- Только существующие позиции заказов, с их владельцами и товарами
+SELECT u.email, o.id AS order_id, p.name, i.quantity
+FROM users u
+JOIN orders o ON o.user_id = u.id
+JOIN order_items i ON i.order_id = o.id
+JOIN products p ON p.id = i.product_id;
+```
+
+Один заказ с тремя позициями даст три строки. `JOIN` не означает «одна строка
+на левую сущность»: учитывай размножение строк перед `count` и `sum`.
+
+## Повседневный синтаксис
+
+```sql
+SELECT id, amount,
+       CASE WHEN amount >= 1000 THEN 'large' ELSE 'small' END AS category
+FROM orders
+WHERE status IN ('paid', 'new')
+  AND (amount BETWEEN 100 AND 2000 OR user_id = 1)
+ORDER BY created_at DESC, id DESC
+LIMIT 10 OFFSET 20;
+
+SELECT DISTINCT COALESCE(city, 'не указан') AS city
+FROM users
+WHERE email LIKE '%@example.org'
+ORDER BY city;
+```
+
+- Скобки делают смысл `AND`/`OR` явным: без них `AND` имеет приоритет.
+- `BETWEEN` включает обе границы; для временных интервалов часто удобнее
+  `created_at >= :start AND created_at < :end`, чтобы периоды не пересекались.
+- В `LIKE` `%` — любое число символов, `_` — один символ.
+- `DISTINCT` удаляет дубли **всей выбранной комбинации столбцов**.
+- `ORDER BY created_at, id` задаёт устойчивый порядок при одинаковом времени.
+  Без `ORDER BY` порядок не гарантируется; `LIMIT/OFFSET` выбирает страницу,
+  но глубокий OFFSET может быть дорогим.
+- `CASE` вычисляет значение по условию; `COALESCE` берёт первое не-NULL.
 
 ## NULL
 
@@ -68,9 +114,46 @@ flowchart LR
 - **CTE** (`WITH ... AS`) — именованный подзапрос перед основным: читается
   сверху вниз, удобно для сложной логики и рекурсии (`WITH RECURSIVE` —
   обход деревьев/иерархий).
-- **Оконные функции** (`row_number() OVER (PARTITION BY ... ORDER BY ...)`) —
-  вычисление по «окну» строк **без** схлопывания их в одну, в отличие от
-  `GROUP BY`. Классика — «первый заказ каждого пользователя», «ранг».
+- **Оконные функции** считают по связанным строкам без их схлопывания.
+  Примеры — в [агрегации и группировке](aggregation.md).
+
+```sql
+WITH paid AS (
+    SELECT user_id, amount FROM orders WHERE status = 'paid'
+)
+SELECT user_id, sum(amount) AS total
+FROM paid
+GROUP BY user_id;
+```
+
+### EXISTS и коррелированный подзапрос
+
+Нужны пользователи хотя бы с одним оплаченным заказом:
+
+```sql
+SELECT u.id, u.email
+FROM users u
+WHERE EXISTS (
+    SELECT 1 FROM orders o
+    WHERE o.user_id = u.id AND o.status = 'paid'
+);
+```
+
+Подзапрос **коррелированный**: ссылается на `u.id` внешнего запроса. Логически
+проверяется существование подходящей строки для каждого пользователя;
+планировщик может преобразовать это в соединение. `SELECT 1` здесь не
+считает строки: важен только факт наличия хотя бы одной. Пользователь
+не размножается, даже если заказов несколько.
+
+Для пользователей **без заказов** заменить условие на
+`NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)`.
+`IN` удобно для проверки принадлежности набору значений, `EXISTS` —
+существования связанной строки; универсального победителя по скорости нет.
+
+!!! warning "NULL в NOT IN"
+    `2 NOT IN (1, NULL)` даёт «неизвестно», и `WHERE` такую строку отбрасывает.
+    Для отсутствия связи обычно яснее `NOT EXISTS`. Если используешь
+    `NOT IN (SELECT ...)`, учитывай NULL во внутренней выборке.
 
 ## Как ответить на интервью
 
