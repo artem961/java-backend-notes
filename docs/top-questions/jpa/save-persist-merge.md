@@ -31,37 +31,43 @@ em.persist(user);               // теперь managed, будет INSERT
 User managed = em.merge(user);   // ВАЖНО: работать дальше с managed, не с user!
 ```
 
-Ключевой момент: `merge` **возвращает новый managed-объект**, а переданный так и
-остаётся detached. Дальше надо использовать возвращённое значение.
+Ключевой момент: для detached-объекта `merge` возвращает **managed-экземпляр**,
+который может уже быть в контексте; исходный остаётся detached. Это не обещание
+нового объекта при каждом вызове. Дальше используют возвращённое значение.
 
-Как ведёт себя `merge`:
+`merge` работает с состоянием сущности, а не заменяет SQL-upsert. Для новой
+сущности возможна вставка; для detached — перенос состояния и проверка
+конкурентных изменений. Отсутствующая строка у явно detached-сущности может
+означать конфликт, а не автоматическую вставку. Фиксированный порядок
+`SELECT → UPDATE` не гарантируется.
 
-- нет id или записи в БД → сделает `INSERT` (как новую);
-- id есть и запись существует → загрузит её и **обновит** (`UPDATE`).
-
-## `save` (Spring Data) — «умный» универсальный
+## `save` (Spring Data) — выбор persist или merge
 
 `save` из `JpaRepository` — обёртка Spring Data, которая **сама выбирает** между
 `persist` и `merge`:
 
 ```java
-User saved = repo.save(user);   // Spring сам решит: INSERT или UPDATE
+User saved = repo.save(user);   // Spring Data выбирает persist или merge
 ```
 
 Логика внутри простая — «новая ли это сущность?»:
 
-- если сущность **новая** (обычно id == null) → вызывает `persist`;
-- если **не новая** (id задан) → вызывает `merge`.
+- если Spring Data считает сущность **новой** → вызывает `persist`;
+- иначе → вызывает `merge`.
+
+По умолчанию сначала учитывается nullable-поле `@Version`, затем id;
+`Persistable.isNew()` позволяет явно определить новизну. Подробно —
+[репозитории Spring Data JPA](../../spring/data-jpa/repositories.md).
 
 Поэтому в Spring Data обычно пользуются просто `save` и не думают про `persist`/
-`merge` напрямую. Но помнить про особенность `merge` (возврат нового объекта) важно —
+`merge` напрямую. Но помнить про особенность `merge` (возврат managed-экземпляра) важно —
 `save` тоже **возвращает** сохранённый объект, и работать надо с ним.
 
 ```mermaid
 flowchart TD
-    S["repo.save(user)"] --> Q{"сущность новая (id == null)?"}
-    Q -->|да| P["persist → INSERT"]
-    Q -->|нет| M["merge → UPDATE"]
+    S["repo.save(user)"] --> Q{"Spring Data считает сущность новой?"}
+    Q -->|да| P["persist"]
+    Q -->|нет| M["merge"]
 ```
 
 ## Частая ошибка
@@ -82,3 +88,6 @@ user.setName("новое");    // при merge это изменение мож�
   остаётся detached).
 - `save` (Spring Data) — сам выбирает `persist` или `merge` по тому, новая ли
   сущность; используй **возвращённый** объект.
+
+О конфликте при merge удалённой detached-сущности —
+[документация Hibernate](https://docs.hibernate.org/orm/6.6/migration-guide/#merge-versioned-entity-when-row-is-deleted).

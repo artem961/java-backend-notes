@@ -840,8 +840,9 @@
     1. контейнер создаёт экземпляр (конструктор);
     2. внедряет зависимости (поля/сеттеры);
     3. вызывает `Aware`-интерфейсы (`BeanNameAware` и т.п.);
-    4. `BeanPostProcessor.postProcessBeforeInitialization`;
-    5. инициализация — `@PostConstruct`, затем `afterPropertiesSet`, затем
+    4. `BeanPostProcessor.postProcessBeforeInitialization`, в том числе
+       вызов `@PostConstruct` соответствующим постпроцессором;
+    5. остальные init-колбэки — `afterPropertiesSet`, затем
        init-method;
     6. `BeanPostProcessor.postProcessAfterInitialization` — **здесь создаются
        AOP-прокси** (бин оборачивается);
@@ -985,11 +986,13 @@
 
     Другие причины:
 
-    - Метод `private`, `final` или `static` — прокси не может его перехватить.
+    - Метод не перехватывается выбранным прокси: например, `private`/`final`/
+      `static` у CGLIB. JDK-прокси работает через методы интерфейса.
     - Класс не является бином Spring, объект создан через `new`.
     - Исключение **checked**: по умолчанию откат происходит только на
       `RuntimeException` и `Error`. Для проверяемых нужен `rollbackFor`.
-    - Исключение поймано внутри метода и не проброшено — откатывать нечего.
+    - Исключение поймано внутри метода и не проброшено — прокси не увидит его
+      на выходе; но существующая пометка rollback-only от этого не исчезнет.
 
     Ответ показывает, что человек понимает: `@Transactional` — не магия,
     а паттерн Proxy, и у него есть границы применимости.
@@ -1011,20 +1014,20 @@
 ??? question "Куда девается уровень изоляции из @Transactional? Что делает readOnly?"
     Spring не реализует изоляцию сам — он **выставляет её на соединении**
     (`SET TRANSACTION ISOLATION LEVEL`), а обеспечивает БД своим MVCC
-    и блокировками. Причём в PostgreSQL `READ_UNCOMMITTED` не существует —
-    он молча поднимется до `READ_COMMITTED`.
+    и блокировками. В PostgreSQL `READ_UNCOMMITTED` обрабатывается
+    как `READ_COMMITTED`.
 
-    `readOnly=true` — прежде всего подсказка ORM: Hibernate отключает dirty
-    checking (не сравнивает снапшоты, не флашит изменения) → быстрее
-    и безопаснее для чтения; плюс роутер источников данных может направить
+    `readOnly=true` — прежде всего подсказка ORM: Hibernate может уменьшить dirty
+    checking и автоматический flush. Это оптимизация чтения; роутер источников данных может направить
     такую транзакцию на реплику. Сама по себе `readOnly` жёстко запись на
     уровне БД не запрещает — это в первую очередь оптимизация.
 
 ### Spring MVC
 
 ??? question "Что происходит от прихода HTTP-запроса до ответа в Spring MVC?"
-    Запрос попадает на встроенный сервер (Tomcat), тот отдаёт его единственному
-    **DispatcherServlet** (front controller). Дальше Dispatcher:
+    Запрос попадает на встроенный сервер (Tomcat), проходит фильтры и,
+    если направлен в Spring MVC, — **DispatcherServlet** (front controller).
+    В приложении могут быть и другие сервлеты. Дальше Dispatcher:
 
     1. через `HandlerMapping` находит метод контроллера по URL и HTTP-методу;
     2. `HandlerAdapter` вызывает его, разрешив аргументы: `@RequestBody`

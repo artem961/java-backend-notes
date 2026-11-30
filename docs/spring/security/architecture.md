@@ -54,7 +54,7 @@ flowchart TD
 @Bean
 SecurityFilterChain security(HttpSecurity http) throws Exception {
     return http
-        .csrf(csrf -> csrf.disable())                    // для stateless API
+        .csrf(csrf -> csrf.disable())                    // Bearer в Authorization, без cookie/Basic
         .sessionManagement(s -> s.sessionCreationPolicy(STATELESS))
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/api/public/**").permitAll()
@@ -67,6 +67,14 @@ SecurityFilterChain security(HttpSecurity http) throws Exception {
 
 Порядок `requestMatchers` важен: правила проверяются сверху вниз,
 первое совпавшее побеждает — специфичные пути объявляются раньше общих.
+
+Отключение CSRF в этом примере предполагает API, которое принимает
+учётные данные только через явно заданный `Authorization: Bearer ...`.
+**`STATELESS` сам по себе не защищает от CSRF**: cookie или HTTP Basic
+браузер может отправить автоматически и без серверной сессии. Для такого
+сценария защиту выбирают отдельно, а не копируют `csrf.disable()` по привычке.
+Подробнее — [CSRF в Spring Security](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html)
+и [разбор веб-атак](../../top-questions/security/web-attacks.md).
 
 ## Почему «добавил стартер — всё закрылось»
 

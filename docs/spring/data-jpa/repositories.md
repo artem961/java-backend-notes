@@ -23,8 +23,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
 - `Repository<T, ID>` — маркер, методов нет;
 - `CrudRepository` — CRUD: `save`, `findById`, `delete`, `count`...;
-- `PagingAndSortingRepository` — + пагинация и сортировка;
-- **`JpaRepository`** — + JPA-специфика (`flush`, `saveAll`, батчи).
+- `PagingAndSortingRepository` — контракт пагинации и сортировки;
+- **`JpaRepository`** объединяет CRUD, сортировку/пагинацию и JPA-специфику
+  (`flush`, batch-методы). Это не просто линейная цепочка всех перечисленных интерфейсов.
   Стандартный выбор в JPA-проектах.
 
 Практика: можно наследовать `Repository` и объявить **только нужные
@@ -34,12 +35,32 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 ## Ключевые базовые методы
 
 - `findById` → `Optional<T>` — отсутствие результата выражено типом.
-- **`save` — это upsert по состоянию `id`**: новая сущность → `persist`
-  (INSERT), с существующим id → `merge` (SELECT + UPDATE при отличиях).
-  Отсюда неожиданный для новичков SELECT перед UPDATE.
+- **`save` выбирает `persist` или `merge` по признаку новой сущности**.
+  Это не SQL-upsert «есть строка — обнови, иначе вставь» и не проверка
+  существования записи перед каждым вызовом.
 - Внутри транзакции у **managed**-сущности `save` вызывать не обязательно —
   dirty checking Hibernate сам сохранит изменения при коммите; `save`
   нужен для новых и detached-объектов.
+
+```mermaid
+flowchart TD
+    S["repository.save(entity)"] --> Q{"Spring Data считает сущность новой?"}
+    Q -->|"да"| P["EntityManager.persist(entity)"]
+    Q -->|"нет"| M["EntityManager.merge(entity)"]
+    P --> R["вернуть сохранённую managed-сущность"]
+    M --> R
+```
+
+По умолчанию сначала проверяется nullable-поле `@Version`, если оно есть:
+`null` означает новую сущность. Иначе обычно смотрят на `id`. Реализация
+`Persistable.isNew()` позволяет задать этот признак явно — например, для
+заранее назначенного идентификатора.
+
+При `merge` состояние копируется в managed-экземпляр, и работать дальше
+нужно с **результатом `save`**: переданный detached-объект не становится
+managed автоматически. Какой SQL и когда выполнится, зависит от состояния
+сущности, маппинга и flush. Фиксированную последовательность `SELECT → UPDATE`
+метод не обещает. Подробнее — [persist, merge и save](../../top-questions/jpa/save-persist-merge.md).
 
 ## Кастомная реализация
 
@@ -77,7 +98,9 @@ Spring склеит прокси из генерированной и ручно
 Коротко: Spring Data JPA генерирует реализацию репозитория по интерфейсу:
 наследуешь `JpaRepository`, получаешь CRUD поверх `EntityManager`,
 а методы вида `findByStatus` превращаются в запросы по имени. `save` —
-это persist для новых и merge для существующих (для managed-сущностей
+это persist/merge по признаку новизны, а не универсальный upsert (для managed-сущностей
 внутри транзакции изменения сохраняет dirty checking и без save).
 Сложные случаи — фрагментный интерфейс со своей реализацией. Репозиторий —
 слой доступа к данным; транзакции и логика — на сервисах.
+
+Источник: [определение новой сущности в Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html).

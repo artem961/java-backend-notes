@@ -57,6 +57,11 @@ private int pageSize;
 public record OrdersProperties(int pageSize, boolean syncEnabled) { }
 ```
 
+Такой класс настроек надо зарегистрировать: через
+`@ConfigurationPropertiesScan` на конфигурации приложения или
+`@EnableConfigurationProperties(OrdersProperties.class)`. Одна аннотация
+`@ConfigurationProperties` сама по себе не включает поиск всех таких классов.
+
 `@ConfigurationProperties` — предпочтительный способ для связанных настроек:
 
 - **типизация и структура**: настройки группы — один объект, а не россыпь
@@ -68,6 +73,45 @@ public record OrdersProperties(int pageSize, boolean syncEnabled) { }
 
 `@Value` оставляют для одиночных значений. Важно: оба читаются **при
 создании бина** — изменение файла на диске работающее приложение не увидит.
+
+## Логи для диагностики Spring
+
+Вместо DEBUG на всё приложение включаем нужный пакет или класс:
+
+```yaml
+logging:
+  level:
+    root: INFO
+    com.example.orders: DEBUG
+    org.springframework.web.servlet: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.transaction.interceptor: TRACE
+```
+
+| Логгер | Что помогает понять |
+|---|---|
+| Свой пакет | Какой путь прошёл бизнес-код, какие решения принял |
+| Spring MVC | Как обрабатывается запрос, какой handler выбран, какой статус получился |
+| Spring Security | Почему запрос отклонён, как применяется цепочка защиты |
+| `TransactionInterceptor` | Какой вызов попал в транзакционный перехватчик и как завершился |
+
+TRACE перехватчика не доказывает, что для каждого метода создана новая
+физическая транзакция: вызов мог присоединиться к существующей. Логи SQL
+Hibernate показывают запросы, а не заменяют диагностику границ транзакций:
+см. [диагностику N+1 по SQL](../../data/jpa/lazy-n-plus-1.md) и
+[где ломается Transactional](../aop/transactional-pitfalls.md).
+
+**`debug=true` / `--debug` у Boot — другая настройка**: она включает
+диагностический вывод выбранных компонентов, в том числе отчёт условий
+автоконфигурации. Это не DEBUG для всех пакетов и не замена `logging.level`.
+Отчёт помогает понять «почему появился бин», лог конкретного компонента —
+«что происходило во время обработки».
+
+Детальные логи включают на время разбора: в них могут попасть данные запросов,
+а объём быстро растёт. Пароли и токены в свои сообщения не добавляют.
+Общие уровни и SLF4J — в [логировании Java](../../monitoring/logging/logging-in-java.md).
+
+Источник настройки: [логирование Spring Boot](https://docs.spring.io/spring-boot/reference/features/logging.html).
 
 ## Типовой расклад по окружениям
 
