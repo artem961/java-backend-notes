@@ -1,8 +1,8 @@
 # Fail-fast и `ConcurrentModificationException`
 
 Это про ситуацию, когда мы **перебираем коллекцию и одновременно её меняем**.
-Обычные коллекции (`ArrayList`, `HashMap` и т.д.) такое не прощают — они сразу
-бросают `ConcurrentModificationException`. Поведение «заметил проблему — сразу
+Итераторы обычных коллекций (`ArrayList`, `HashMap` и т.д.) пытаются обнаружить
+такое изменение и бросить `ConcurrentModificationException`. Поведение «заметил проблему — сразу
 упал» называется **fail-fast** («падать быстро»).
 
 ## Где это происходит
@@ -12,7 +12,7 @@
 ```java
 List<String> list = new ArrayList<>(List.of("a", "b", "c"));
 for (String s : list) {
-    if (s.equals("b")) {
+    if (s.equals("a")) {
         list.remove(s);   // ConcurrentModificationException!
     }
 }
@@ -58,9 +58,11 @@ list.removeIf(s -> s.equals("b"));
 
 ## Что запомнить
 
-- **fail-fast** — коллекция бросает `ConcurrentModificationException`, если её
-  изменили во время перебора итератором.
+- **fail-fast** — попытка обнаружить изменение вне итератора и бросить CME.
+  Это best effort, а не гарантия обнаружения каждого нарушения, даже в одном потоке.
 - Это защита от незаметных багов, а не потокобезопасность.
 - Не меняй коллекцию в `for-each`. Используй `iterator.remove()` или `removeIf`.
-- У потокобезопасных коллекций (`CopyOnWriteArrayList`, `ConcurrentHashMap`) итератор
-  **fail-safe** — он не падает, но может не увидеть последних изменений.
+- У `CopyOnWriteArrayList` итератор читает снимок на момент создания,
+  у `ConcurrentHashMap` — слабо согласованный обход, который может увидеть
+  часть параллельных изменений. Это разные гарантии, общий официальный
+  контракт «fail-safe» в Java для них не определён.

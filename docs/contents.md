@@ -6,18 +6,21 @@
 ## Java
 
 ??? note "1. Java Core"
+    - [Основы синтаксиса](java/core/syntax-basics.md)
     - [ООП и наследование](java/core/oop-inheritance.md)
     - [Устройство класса](java/core/class-structure.md)
     - [`Object`, `equals` и `hashCode`](java/core/object-equals-hashcode.md)
     - [Строки, примитивы и обёртки](java/core/strings-primitives-wrappers.md)
+    - [`null`, `Optional` и неизменяемость](java/core/null-optional-immutability.md)
+    - [Дата и время](java/core/date-time.md)
     - [Исключения](java/core/exceptions.md)
     - [Дженерики](java/core/generics.md)
-    - [`null`, `Optional` и неизменяемость](java/core/null-optional-immutability.md)
     - [Аннотации и рефлексия](java/core/annotations-reflection.md)
+    - [Ввод-вывод](java/core/io-basics.md)
     - [Современная Java](java/core/modern-java.md)
 
 ??? note "2. Коллекции"
-    - [Обзор коллекций](java/collections/overview.md)
+    - [Коллекции: устройство и выбор](java/collections/overview.md)
     - [List](java/collections/list.md)
     - [Map](java/collections/map.md)
     - [Set](java/collections/set.md)
@@ -31,30 +34,29 @@
     - [Основы многопоточности](java/concurrency/basics.md)
     - [Проблемы многопоточности](java/concurrency/problems.md)
     - [Синхронизация и блокировки](java/concurrency/synchronization.md)
-    - [Пулы потоков и асинхронность](java/concurrency/thread-pools.md)
+    - [Задачи, пулы потоков и асинхронность](java/concurrency/thread-pools.md)
     - [Потокобезопасные коллекции](java/concurrency/concurrent-collections.md)
 
 ??? note "5. JVM и память"
     - [Устройство JVM](java/jvm/jvm-structure.md)
     - [Память и сборка мусора](java/jvm/memory-gc.md)
+    - [Диагностика и профилирование JVM](java/jvm/diagnostics-profiling.md)
 
-## Языки и платформы
+## Kotlin
 
-??? note "6. Kotlin"
+??? note "6. Kotlin Core"
     - [Синтаксис и отличия от Java](langs/kotlin/syntax-vs-java.md)
     - [Null safety](langs/kotlin/null-safety.md)
     - [Классы и объекты](langs/kotlin/classes-objects.md)
     - [Функциональные возможности](langs/kotlin/functional.md)
+    - [Коллекции и Sequence](langs/kotlin/collections-sequences.md)
+
+??? note "7. Корутины"
     - [Корутины](langs/kotlin/coroutines.md)
+      — `suspend`, приостановка, запуск задач и отмена
+
+??? note "8. Kotlin и Spring"
     - [Kotlin и Spring](langs/kotlin/kotlin-spring.md)
-
-??? note "7. Quarkus"
-    - [Что такое Quarkus и зачем он](langs/quarkus/what-is-quarkus.md)
-    - [Разработка на Quarkus](langs/quarkus/development.md)
-
-??? note "8. JavaEE"
-    - [Что такое JavaEE и Jakarta EE](langs/javaee/what-is-javaee.md)
-    - [Основные технологии](langs/javaee/core-technologies.md)
 
 ## Spring
 

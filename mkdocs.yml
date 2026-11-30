@@ -66,17 +66,20 @@ nav:
   - Содержание: contents.md
   - Java:
       - Java Core:
+          - Основы синтаксиса: java/core/syntax-basics.md
           - ООП и наследование: java/core/oop-inheritance.md
           - Устройство класса: java/core/class-structure.md
           - Object, equals и hashCode: java/core/object-equals-hashcode.md
           - Строки, примитивы и обёртки: java/core/strings-primitives-wrappers.md
+          - null, Optional и неизменяемость: java/core/null-optional-immutability.md
+          - Дата и время: java/core/date-time.md
           - Исключения: java/core/exceptions.md
           - Дженерики: java/core/generics.md
-          - null, Optional и неизменяемость: java/core/null-optional-immutability.md
           - Аннотации и рефлексия: java/core/annotations-reflection.md
+          - Ввод-вывод: java/core/io-basics.md
           - Современная Java: java/core/modern-java.md
       - Коллекции:
-          - Обзор коллекций: java/collections/overview.md
+          - "Коллекции: устройство и выбор": java/collections/overview.md
           - List: java/collections/list.md
           - Map: java/collections/map.md
           - Set: java/collections/set.md
@@ -88,25 +91,21 @@ nav:
           - Основы многопоточности: java/concurrency/basics.md
           - Проблемы многопоточности: java/concurrency/problems.md
           - Синхронизация и блокировки: java/concurrency/synchronization.md
-          - Пулы потоков и асинхронность: java/concurrency/thread-pools.md
+          - Задачи, пулы потоков и асинхронность: java/concurrency/thread-pools.md
           - Потокобезопасные коллекции: java/concurrency/concurrent-collections.md
       - JVM и память:
           - Устройство JVM: java/jvm/jvm-structure.md
           - Память и сборка мусора: java/jvm/memory-gc.md
-  - Языки и платформы:
-      - Kotlin:
+          - Диагностика и профилирование JVM: java/jvm/diagnostics-profiling.md
+  - Kotlin:
+      - Kotlin Core:
           - Синтаксис и отличия от Java: langs/kotlin/syntax-vs-java.md
           - Null safety: langs/kotlin/null-safety.md
           - Классы и объекты: langs/kotlin/classes-objects.md
           - Функциональные возможности: langs/kotlin/functional.md
-          - Корутины: langs/kotlin/coroutines.md
-          - Kotlin и Spring: langs/kotlin/kotlin-spring.md
-      - Quarkus:
-          - Что такое Quarkus и зачем он: langs/quarkus/what-is-quarkus.md
-          - Разработка на Quarkus: langs/quarkus/development.md
-      - JavaEE:
-          - Что такое JavaEE и Jakarta EE: langs/javaee/what-is-javaee.md
-          - Основные технологии: langs/javaee/core-technologies.md
+          - Коллекции и Sequence: langs/kotlin/collections-sequences.md
+      - Корутины: langs/kotlin/coroutines.md
+      - Kotlin и Spring: langs/kotlin/kotlin-spring.md
   - Spring:
       - Spring Core:
           - IoC и внедрение зависимостей: spring/core/ioc-di.md
