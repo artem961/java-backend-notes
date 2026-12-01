@@ -1,55 +1,40 @@
-# Конспект подготовки к интервью
+# Конспект Java и Kotlin backend
 
-Шаблон конспекта на [MkDocs Material](https://squidfunk.github.io/mkdocs-material/)
-с автодеплоем на GitHub Pages.
+Материалы для подготовки к интервью и аттестации Junior+ с выбранными темами
+уровня Middle. Объяснения, примеры, таблицы и схемы Mermaid; теорию дополняют
+тематические вопросы и банк для самопроверки.
 
-Содержания пока нет — только стартовая страница и страница `Содержание`,
-на которой формируется структура.
+- [Читать конспект](https://artem961.github.io/java-backend-notes/)
+- [Содержание](https://artem961.github.io/java-backend-notes/contents/)
+- [Вопросы для самопроверки](https://artem961.github.io/java-backend-notes/interview-questions/)
 
-## Локальный запуск
+## Что внутри
 
-```bash
-pip install -r requirements.txt
-mkdocs serve
-```
+Java и JVM, Kotlin, Spring, обзор Kora и сравнение со Spring, SQL/JDBC/JPA,
+миграции и Redis, HTTP/RPC и Kafka, проектирование и тестирование, сборка и Git,
+инфраструктура, наблюдаемость с обзором SAGE, основы безопасности.
 
-http://127.0.0.1:8000 — обновляется при сохранении файлов.
+## Устройство репозитория
 
-## Деплой на GitHub Pages
+- `docs/` — страницы конспекта; `docs/contents.md` — содержание.
+- `mkdocs.yml` — оформление и навигация MkDocs Material.
+- `requirements.txt` — зависимости сайта.
+- `.github/workflows/deploy.yml` — проверка и публикация GitHub Pages.
 
-1. Создать репозиторий на GitHub и запушить:
+## Изменение конспекта
 
-```bash
-git init
-git add .
-git commit -m "Развернуть шаблон конспекта"
-git branch -M main
-git remote add origin https://github.com/USERNAME/REPO.git
-git push -u origin main
-```
+1. Изменить соответствующую страницу. Для новой страницы добавить путь в `nav`
+   в `mkdocs.yml` и ссылку в `docs/contents.md`.
+2. Согласовать связанные ответы в вопросах и относительные ссылки.
+3. Закоммитить выбранные файлы и отправить в `main`.
+4. Проверить [GitHub Actions](https://github.com/artem961/java-backend-notes/actions):
+   workflow запускает `mkdocs build --strict`, затем публикует сайт.
 
-2. В репозитории: **Settings → Pages → Build and deployment → Source: GitHub Actions**
-3. После пуша в `main` сайт собирается автоматически:
-   `https://USERNAME.github.io/REPO/`
+В проекте сборка проверяется в CI; локальный запуск MkDocs для обычного обновления
+не требуется. Каталог `site/` не хранится в Git. Публикуются страницы из `docs/`.
 
-## Добавление новой страницы
+## Как читать
 
-1. Создать `.md` в `docs/`
-2. Добавить в `nav` в `mkdocs.yml`
-3. Добавить в `docs/contents.md`
-4. Проверить: `mkdocs build --strict`
-
-## Работа с телефона
-
-- **Читать:** сайт GitHub Pages, тема адаптивная, есть поиск
-- **Быстро править:** GitHub в браузере или приложение → карандаш → commit
-- **Писать нормально:** Obsidian (открыть `docs` как хранилище) + плагин Git
-
-## Claude Code
-
-В корне лежит `CLAUDE.md` с контекстом проекта и правилами.
-Запуск из корня репозитория:
-
-```bash
-claude
-```
+Открыть тему через содержание или поиск, разобрать схему и объяснить её своими
+словами. Затем ответить на тематический вопрос или раскрыть ответ в банке
+после собственной попытки. Код и SQL стоит пробовать отдельно от чтения.

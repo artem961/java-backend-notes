@@ -82,9 +82,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 код методов — стандартные (`save`, `findById`) и **выведенные из имени** метода
 (`findByName` → `where name = ?`).
 
-Иерархия: `CrudRepository` (базовый CRUD) → `PagingAndSortingRepository` (+
-пагинация) → `JpaRepository` (+ JPA-специфика, `flush`, `saveAll`). Обычно берут
-`JpaRepository`.
+Назначение интерфейсов: `CrudRepository` — CRUD, `PagingAndSortingRepository` —
+пагинация/сортировка; `JpaRepository` объединяет эти возможности с JPA-операциями.
+Их не стоит запоминать как универсальную линейную цепочку наследования.
+Подробности — [репозитории Spring Data](../../spring/data-jpa/repositories.md).
+[Контракты интерфейсов Spring Data](https://docs.spring.io/spring-data/jpa/reference/repositories/definition.html).
 
 ## Что запомнить
 

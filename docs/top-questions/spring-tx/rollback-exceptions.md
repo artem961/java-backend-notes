@@ -7,14 +7,14 @@
 ## Правило по умолчанию
 
 Spring откатывает транзакцию **только при `RuntimeException` (unchecked) и `Error`**.
-При **проверяемом (checked) исключении** транзакция по умолчанию **коммитится**, а не
-откатывается.
+При **проверяемом (checked) исключении** автоматического отката по этому правилу нет:
+транзакция может закоммититься, если не помечена rollback-only по другой причине.
 
 ```mermaid
 flowchart TD
     E["Из метода вылетело исключение"] --> Q{"Какое?"}
     Q -->|"RuntimeException / Error"| R["rollback (откат)"]
-    Q -->|"checked (напр. IOException)"| C["commit (!) — отката НЕТ"]
+    Q -->|"checked, например IOException"| C["Нет автоматического отката по этому правилу"]
 ```
 
 Пример ловушки:
@@ -49,8 +49,9 @@ public void save() throws IOException { ... }
 
 ## Вторая ловушка: проглоченное исключение
 
-Если исключение поймано внутри метода и **не проброшено**, прокси о нём не узнает —
-и сделает commit:
+Если исключение поймано внутри метода и **не проброшено**, внешний прокси не применит
+к нему правило отката. Но вложенный вызов или ORM уже могли пометить общую транзакцию
+**rollback-only**:
 
 ```java
 @Transactional
@@ -59,13 +60,15 @@ public void save() {
         repo.save(order);
         risky();
     } catch (Exception e) {
-        log.error("ошибка", e);   // проглотили → прокси видит успех → commit
+        log.error("ошибка", e);   // catch не снимает возможный rollback-only
     }
 }
 ```
 
-Чтобы транзакция откатилась, исключение должно **дойти до прокси** (быть проброшено),
-либо нужно вручную пометить транзакцию на откат:
+Если других причин для отката нет, пойманная ошибка может закончиться commit.
+Если есть rollback-only, commit не состоится; на внешней границе возможен
+`UnexpectedRollbackException`. Чтобы явно потребовать откат, можно пробросить
+подходящее исключение через прокси либо пометить транзакцию вручную:
 
 ```java
 TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
@@ -76,5 +79,7 @@ TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
 - По умолчанию откат — **только на unchecked** (`RuntimeException`/`Error`).
 - На **checked**-исключениях по умолчанию **commit** — если нужен откат, ставь
   `rollbackFor = Exception.class`.
-- Если исключение **поймано и не проброшено**, отката не будет — прокси его не видит.
+- Перехват исключения не снимает уже выставленный **rollback-only**.
 - Принудительно откатить можно через `setRollbackOnly()`.
+
+[Транзакционные границы и rollback-only](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html).

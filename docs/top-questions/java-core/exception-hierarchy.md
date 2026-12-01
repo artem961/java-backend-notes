@@ -72,6 +72,9 @@ flowchart TB
 
 ## Checked vs unchecked — коротко
 
+Строгое правило: `RuntimeException`, `Error` и их подклассы — unchecked,
+остальные подклассы `Throwable` — checked. На схеме ниже рассматривается ветка `Exception`.
+
 ```mermaid
 flowchart LR
     Q["Наследуется от RuntimeException?"] -->|да| U["unchecked: компилятор НЕ требует обработки (баги в коде)"]
@@ -95,4 +98,6 @@ flowchart LR
 - **`Exception`** → **`RuntimeException` (unchecked)** — баги в коде, компилятор не
   требует обработки; **checked** (всё остальное) — внешние проблемы, компилятор
   требует `try/catch` или `throws`.
-- Checked/unchecked определяется по наследованию от `RuntimeException`.
+- В ветке `Exception` checked/unchecked определяется наследованием от `RuntimeException`;
+  ветка `Error` тоже unchecked. Внешняя ошибка может быть обёрнута в unchecked,
+  например исключения доступа к данным Spring — это не обязательно баг в коде.
